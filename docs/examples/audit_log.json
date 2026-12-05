@@ -1,0 +1,55 @@
+{
+  "session_id": "sess_tx_jan2026",
+  "entries": [
+    {
+      "id": "aud_001",
+      "session_id": "sess_tx_jan2026",
+      "timestamp": "2026-01-15T10:30:00+00:00",
+      "actor": "user",
+      "action": "session_uploaded",
+      "details": {
+        "filename": "bank_transactions_jan_2026.csv",
+        "row_count": 120,
+        "column_count": 6
+      },
+      "rationale": "User uploaded bank_transactions_jan_2026.csv for local data quality analysis.",
+      "prev_hash": "GENESIS",
+      "entry_hash": "c25e6048abceb7f7d050fdf7b1ee6e0ea5761df51d0fce5b92430fa75c645351"
+    },
+    {
+      "id": "aud_002",
+      "session_id": "sess_tx_jan2026",
+      "timestamp": "2026-01-15T10:32:00+00:00",
+      "actor": "user",
+      "action": "operation_approved",
+      "details": {
+        "operation_id": "op_std_dates_01",
+        "type": "standardize_dates",
+        "columns": [
+          "transaction_date"
+        ]
+      },
+      "rationale": "User approved standardizing mixed date formats to YYYY-MM-DD.",
+      "prev_hash": "c25e6048abceb7f7d050fdf7b1ee6e0ea5761df51d0fce5b92430fa75c645351",
+      "entry_hash": "636445b29ded248fd6efe6797cd34ebe312c5b7f8f2adb8a69b30beaa18a3107"
+    },
+    {
+      "id": "aud_003",
+      "session_id": "sess_tx_jan2026",
+      "timestamp": "2026-01-15T10:33:00+00:00",
+      "actor": "system",
+      "action": "operations_applied",
+      "details": {
+        "applied_operation_ids": [
+          "op_std_dates_01"
+        ],
+        "rows_before": 120,
+        "rows_after": 120
+      },
+      "rationale": "Applied approved cleaning operations and updated quality score from 90.83 to 95.96.",
+      "prev_hash": "636445b29ded248fd6efe6797cd34ebe312c5b7f8f2adb8a69b30beaa18a3107",
+      "entry_hash": "1ed18bfeddb6036143934d439c7dfd43bc08d6a8926812d4ced8724befd7b5c5"
+    }
+  ],
+  "chain_valid": true
+}

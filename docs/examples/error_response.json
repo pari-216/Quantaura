@@ -1,0 +1,7 @@
+{
+  "code": "SESSION_NOT_FOUND",
+  "message": "No dataset session was found with ID 'sess_missing'.",
+  "details": {
+    "session_id": "sess_missing"
+  }
+}

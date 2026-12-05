@@ -1,0 +1,14 @@
+{
+  "id": "iss_mixed_dates_transaction_date",
+  "type": "mixed_date_formats",
+  "column": "transaction_date",
+  "severity": "high",
+  "affected_count": 18,
+  "examples": [
+    { "row_index": 1, "value": "01/06/2026" },
+    { "row_index": 3, "value": "07-01-2026" },
+    { "row_index": 4, "value": "Jan 09, 2026" }
+  ],
+  "suggested_operation": "standardize_dates",
+  "rationale": "Column 'transaction_date' mixes ISO (YYYY-MM-DD), slash (MM/DD/YYYY), dash (DD-MM-YYYY), and month-name formats across 18 rows."
+}

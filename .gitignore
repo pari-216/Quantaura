@@ -1,0 +1,35 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+build/
+dist/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Testing & tooling caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Runtime storage (keep folder tracked via .gitkeep, ignore uploads & SQLite DB)
+backend/storage/*
+!backend/storage/.gitkeep
+
+# Frontend dependencies (if added later)
+node_modules/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

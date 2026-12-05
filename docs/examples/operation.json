@@ -1,0 +1,13 @@
+{
+  "id": "op_std_dates_01",
+  "type": "standardize_dates",
+  "columns": ["transaction_date"],
+  "params": {
+    "target_format": "%Y-%m-%d",
+    "dayfirst": false
+  },
+  "rationale": "Convert all date strings in 'transaction_date' to ISO YYYY-MM-DD so sorting and monthly reporting work reliably.",
+  "status": "proposed",
+  "affected_count": 18,
+  "created_at": "2026-01-15T10:31:00+00:00"
+}

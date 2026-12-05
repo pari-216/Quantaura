@@ -1,0 +1,15 @@
+{
+  "id": "aud_001",
+  "session_id": "sess_tx_jan2026",
+  "timestamp": "2026-01-15T10:30:00+00:00",
+  "actor": "user",
+  "action": "session_uploaded",
+  "details": {
+    "filename": "bank_transactions_jan_2026.csv",
+    "row_count": 120,
+    "column_count": 6
+  },
+  "rationale": "User uploaded bank_transactions_jan_2026.csv for local data quality analysis.",
+  "prev_hash": "GENESIS",
+  "entry_hash": "c25e6048abceb7f7d050fdf7b1ee6e0ea5761df51d0fce5b92430fa75c645351"
+}

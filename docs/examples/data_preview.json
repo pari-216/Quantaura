@@ -1,0 +1,18 @@
+{
+  "columns": [
+    "transaction_id",
+    "transaction_date",
+    "merchant",
+    "category",
+    "amount",
+    "city"
+  ],
+  "rows": [
+    ["TXN-1001", "2026-01-05", "  Blue Bottle Coffee ", "coffee", 5.75, "Austin"],
+    ["TXN-1002", "01/06/2026", "Whole Foods Market", "GROCERIES", 84.2, "Austin "],
+    ["TXN-1003", "2026-01-07", "Uber", "Transport", 19.5, "Seattle"],
+    ["TXN-1004", "07-01-2026", "Amazon", "Shopping", 142.0, "New York"],
+    ["TXN-1005", "Jan 09, 2026", "Shell Gas", "Transport", 52.1, "Chicago"]
+  ],
+  "total_rows": 120
+}

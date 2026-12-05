@@ -1,0 +1,56 @@
+{
+  "operation_id": "op_std_dates_01",
+  "before": [
+    {
+      "transaction_id": "TXN-1002",
+      "transaction_date": "01/06/2026",
+      "merchant": "Whole Foods Market",
+      "category": "GROCERIES",
+      "amount": 84.2,
+      "city": "Austin "
+    },
+    {
+      "transaction_id": "TXN-1004",
+      "transaction_date": "07-01-2026",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "amount": 142.0,
+      "city": "New York"
+    },
+    {
+      "transaction_id": "TXN-1005",
+      "transaction_date": "Jan 09, 2026",
+      "merchant": "Shell Gas",
+      "category": "Transport",
+      "amount": 52.1,
+      "city": "Chicago"
+    }
+  ],
+  "after": [
+    {
+      "transaction_id": "TXN-1002",
+      "transaction_date": "2026-01-06",
+      "merchant": "Whole Foods Market",
+      "category": "GROCERIES",
+      "amount": 84.2,
+      "city": "Austin "
+    },
+    {
+      "transaction_id": "TXN-1004",
+      "transaction_date": "2026-07-01",
+      "merchant": "Amazon",
+      "category": "Shopping",
+      "amount": 142.0,
+      "city": "New York"
+    },
+    {
+      "transaction_id": "TXN-1005",
+      "transaction_date": "2026-01-09",
+      "merchant": "Shell Gas",
+      "category": "Transport",
+      "amount": 52.1,
+      "city": "Chicago"
+    }
+  ],
+  "affected_count": 18
+}

@@ -1,0 +1,80 @@
+{
+  "session_id": "sess_tx_jan2026",
+  "row_count": 120,
+  "column_count": 6,
+  "duplicate_row_count": 3,
+  "columns": [
+    {
+      "name": "transaction_id",
+      "inferred_type": "string",
+      "missing_count": 0,
+      "missing_pct": 0.0,
+      "unique_count": 117,
+      "sample_values": ["TXN-1001", "TXN-1002", "TXN-1003", "TXN-1004", "TXN-1005"],
+      "min": null,
+      "max": null,
+      "mean": null,
+      "median": null
+    },
+    {
+      "name": "transaction_date",
+      "inferred_type": "date_string",
+      "missing_count": 2,
+      "missing_pct": 1.67,
+      "unique_count": 31,
+      "sample_values": ["2026-01-05", "01/06/2026", "2026-01-07", "07-01-2026", "Jan 09, 2026"],
+      "min": null,
+      "max": null,
+      "mean": null,
+      "median": null
+    },
+    {
+      "name": "merchant",
+      "inferred_type": "string",
+      "missing_count": 1,
+      "missing_pct": 0.83,
+      "unique_count": 42,
+      "sample_values": ["  Blue Bottle Coffee ", "Whole Foods Market", "Uber", "Amazon", "Shell Gas"],
+      "min": null,
+      "max": null,
+      "mean": null,
+      "median": null
+    },
+    {
+      "name": "category",
+      "inferred_type": "string",
+      "missing_count": 4,
+      "missing_pct": 3.33,
+      "unique_count": 8,
+      "sample_values": ["Coffee", "coffee", "Groceries", "Transport", "GROCERIES"],
+      "min": null,
+      "max": null,
+      "mean": null,
+      "median": null
+    },
+    {
+      "name": "amount",
+      "inferred_type": "float",
+      "missing_count": 3,
+      "missing_pct": 2.5,
+      "unique_count": 98,
+      "sample_values": [5.75, 84.2, 19.5, 142.0, 52.1],
+      "min": 2.5,
+      "max": 1450.0,
+      "mean": 78.42,
+      "median": 46.8
+    },
+    {
+      "name": "city",
+      "inferred_type": "string",
+      "missing_count": 2,
+      "missing_pct": 1.67,
+      "unique_count": 6,
+      "sample_values": ["Austin", "Austin ", "Seattle", "New York", "Chicago"],
+      "min": null,
+      "max": null,
+      "mean": null,
+      "median": null
+    }
+  ]
+}

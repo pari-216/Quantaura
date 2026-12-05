@@ -1,0 +1,76 @@
+{
+  "session_id": "sess_tx_jan2026",
+  "applied_operation_ids": ["op_std_dates_01"],
+  "rows_before": 120,
+  "rows_after": 120,
+  "quality_before": {
+    "session_id": "sess_tx_jan2026",
+    "dimensions": [
+      {
+        "name": "completeness",
+        "score": 98.33,
+        "assessed": true,
+        "weight": 0.25,
+        "explanation": "12 missing cells out of 720 total cells (98.33% populated)."
+      },
+      {
+        "name": "validity",
+        "score": 85.0,
+        "assessed": true,
+        "weight": 0.25,
+        "explanation": "18 rows in transaction_date fail strict ISO YYYY-MM-DD format checks."
+      },
+      {
+        "name": "uniqueness",
+        "score": 97.5,
+        "assessed": true,
+        "weight": 0.25,
+        "explanation": "3 exact duplicate rows detected out of 120 rows."
+      },
+      {
+        "name": "consistency",
+        "score": 82.5,
+        "assessed": true,
+        "weight": 0.25,
+        "explanation": "Inconsistent casing and extra whitespace in merchant, category, and city."
+      }
+    ],
+    "composite": 90.83,
+    "formula_description": "Weighted average of all assessed dimensions (each weighted 0.25): (98.33 + 85.00 + 97.50 + 82.50) / 4 = 90.83."
+  },
+  "quality_after": {
+    "session_id": "sess_tx_jan2026",
+    "dimensions": [
+      {
+        "name": "completeness",
+        "score": 98.33,
+        "assessed": true,
+        "weight": 0.25,
+        "explanation": "12 missing cells out of 720 total cells (98.33% populated)."
+      },
+      {
+        "name": "validity",
+        "score": 100.0,
+        "assessed": true,
+        "weight": 0.25,
+        "explanation": "All 118 non-null transaction_date values now match ISO YYYY-MM-DD."
+      },
+      {
+        "name": "uniqueness",
+        "score": 97.5,
+        "assessed": true,
+        "weight": 0.25,
+        "explanation": "3 exact duplicate rows remain (drop_duplicates not yet approved)."
+      },
+      {
+        "name": "consistency",
+        "score": 88.0,
+        "assessed": true,
+        "weight": 0.25,
+        "explanation": "Dates are now consistent; label casing remains to be normalized."
+      }
+    ],
+    "composite": 95.96,
+    "formula_description": "Weighted average of all assessed dimensions (each weighted 0.25): (98.33 + 100.00 + 97.50 + 88.00) / 4 = 95.96."
+  }
+}

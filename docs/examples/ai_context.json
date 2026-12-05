@@ -1,0 +1,18 @@
+{
+  "session_id": "sess_tx_jan2026",
+  "sent_items": [
+    {
+      "label": "schema_summary",
+      "description": "Column names and inferred types from DatasetProfile",
+      "content": "transaction_id (string), transaction_date (date_string), merchant (string), category (string), amount (float), city (string)"
+    },
+    {
+      "label": "issue_summary",
+      "description": "Aggregated counts and format patterns for detected issues (no raw row data)",
+      "content": "mixed_date_formats on transaction_date: 18 rows affected across YYYY-MM-DD, MM/DD/YYYY, DD-MM-YYYY, and Mon DD, YYYY patterns."
+    }
+  ],
+  "contains_raw_rows": false,
+  "provider": "none",
+  "ai_enabled": false
+}

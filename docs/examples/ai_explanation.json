@@ -1,0 +1,11 @@
+{
+  "issue_id": "iss_mixed_dates_transaction_date",
+  "explanation": "The 'transaction_date' column contains 18 rows with non-ISO date formats (such as MM/DD/YYYY and DD-MM-YYYY). Mixed date formats can break chronological sorting and monthly aggregations.",
+  "recommendation": "Approve the 'standardize_dates' operation to convert all dates in 'transaction_date' to ISO format (YYYY-MM-DD).",
+  "grounded_facts": [
+    "Column: transaction_date",
+    "Affected rows: 18 of 120",
+    "Missing values in column: 2"
+  ],
+  "ai_generated": false
+}

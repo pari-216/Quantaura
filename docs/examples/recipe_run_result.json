@@ -1,0 +1,19 @@
+{
+  "recipe_id": "rec_monthly_bank_v1",
+  "new_session_id": "sess_tx_feb2026",
+  "drift": {
+    "has_drift": true,
+    "items": [
+      {
+        "type": "column_renamed",
+        "column": "city",
+        "expected": "city",
+        "found": "branch_city",
+        "message": "Expected column 'city' was not found; incoming column 'branch_city' appears to be a rename."
+      }
+    ]
+  },
+  "needs_review": [
+    "Confirm whether incoming column 'branch_city' should map to expected column 'city' before applying cleaning operations."
+  ]
+}

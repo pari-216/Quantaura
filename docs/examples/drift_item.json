@@ -1,0 +1,7 @@
+{
+  "type": "column_renamed",
+  "column": "city",
+  "expected": "city",
+  "found": "branch_city",
+  "message": "Expected column 'city' was not found; incoming column 'branch_city' appears to be a rename."
+}

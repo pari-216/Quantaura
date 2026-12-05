@@ -1,0 +1,12 @@
+{
+  "name": "amount",
+  "inferred_type": "float",
+  "missing_count": 3,
+  "missing_pct": 2.5,
+  "unique_count": 98,
+  "sample_values": [5.75, 84.2, 19.5, 142.0, 52.1],
+  "min": 2.5,
+  "max": 1450.0,
+  "mean": 78.42,
+  "median": 46.8
+}

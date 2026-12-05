@@ -1,0 +1,7 @@
+{
+  "name": "completeness",
+  "score": 98.33,
+  "assessed": true,
+  "weight": 0.25,
+  "explanation": "12 missing cells out of 720 total cells (98.33% populated)."
+}
