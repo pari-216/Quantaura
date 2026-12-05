@@ -1,6 +1,6 @@
 # Quantaura
 
-Quantaura is a local-first data quality tool: users upload a messy CSV or Excel file, the application profiles it, detects data quality issues, suggests fixes for user approval, and exports a cleaned dataset alongside an audit log. This repository currently contains the Phase 1 backend skeleton (FastAPI app, configuration, SQLite initialization, health check endpoint, and automated tests).
+Quantaura is a local-first data quality tool: users upload a messy CSV or Excel file, the application profiles it, detects data quality issues, suggests fixes for user approval, and exports a cleaned dataset alongside an audit log. This repository contains the backend skeleton, shared Pydantic v2 data contract, Phase 2 mock endpoints, and Phase 3 real file upload, session storage, and preview endpoints.
 
 ## Prerequisites
 
@@ -68,6 +68,15 @@ All backend commands below assume you start in the `quantaura` repository root.
 5. **Open the interactive API docs:**
    Visit http://localhost:8000/docs in your browser while the server is running.
 
+## Trying the Upload
+
+A small sample CSV is included at `data/samples/tiny_transactions.csv` (~15 rows with a few blank cells and mixed date formats). Note: this is a tiny test file for manual testing only, not the official demo dataset (which Member 6 owns).
+
+1. Start the server (`uvicorn app.main:app --reload --port 8000` from `backend/`) and open http://localhost:8000/docs.
+2. Expand **`POST /api/sessions`**, click **Try it out**, choose `data/samples/tiny_transactions.csv`, and click **Execute**.
+3. Copy the `"id"` value from the response (for example `sess_ab12cd34ef`).
+4. Expand **`GET /api/sessions/{id}/preview`**, click **Try it out**, paste the session `id`, and click **Execute** to see the exact original rows (`null` where cells are empty).
+
 ## Project Structure
 
 ```text
@@ -81,11 +90,19 @@ quantaura/
       routers/
         __init__.py
         health.py        # GET /api/health endpoint
-      models/__init__.py   # Shared Pydantic models (Phase 2)
-      services/__init__.py # Business logic services (later phases)
+        sessions.py      # Real upload, list, get, preview, and delete session endpoints
+        mock_contract.py # Phase 2 mock endpoints for downstream features
+      models/            # Shared Pydantic v2 contract models
+      services/
+        __init__.py
+        file_loader.py   # Safe upload, encoding/delimiter/sheet detection, all-text DataFrame loader
+        audit_hash.py    # Real SHA-256 hash-chain helper for audit logs
     tests/
       __init__.py
-      test_health.py     # Health endpoint tests using FastAPI TestClient
+      test_health.py     # Health endpoint tests
+      test_contract.py   # Contract & mock endpoint tests
+      test_audit_hash.py # Audit hash chain tests
+      test_sessions.py   # Real upload, storage, parsing, preview, and delete tests
     storage/             # Runtime folder for uploads and quantaura.db (git-ignored)
     requirements.txt     # Python dependencies with minimum versions
     .env.example         # Example environment variable configuration

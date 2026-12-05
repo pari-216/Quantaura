@@ -1,0 +1,16 @@
+transaction_id,transaction_date,merchant,category,amount,city
+TXN-1001,2026-01-05,  Blue Bottle Coffee ,coffee,5.75,Austin
+TXN-1002,01/06/2026,Whole Foods Market,GROCERIES,84.20,Austin 
+TXN-1003,2026-01-07,Uber,Transport,19.50,Seattle
+TXN-1004,01/08/2026,Amazon,Shopping,142.00,New York
+TXN-1005,2026-01-09,Shell Gas,Transport,52.10,Chicago
+TXN-1006,01/10/2026,Starbucks,Coffee,,Austin
+TXN-1007,2026-01-11,Trader Joe's,Groceries,63.45,
+TXN-1008,01/12/2026,Lyft,transport,14.80,Seattle
+TXN-1009,2026-01-13,Target,Shopping,38.90,Chicago
+TXN-1010,01/14/2026,Peet's Coffee,Coffee,4.95,New York
+TXN-1011,2026-01-15,,Groceries,29.10,Austin
+TXN-1012,01/16/2026,Chevron,Transport,47.60,Chicago
+TXN-1013,2026-01-17,Apple Store,Electronics,299.00,Seattle
+TXN-1014,01/18/2026,Chipotle,Dining,13.25,Austin
+TXN-1015,2026-01-19,Whole Foods Market,groceries,91.05,New York

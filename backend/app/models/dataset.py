@@ -16,6 +16,27 @@ class SessionInfo(BaseModel):
     row_count: int = Field(..., ge=0, description="Total number of data rows in the dataset.")
     column_count: int = Field(..., ge=0, description="Total number of columns in the dataset.")
     created_at: str = Field(..., description="UTC ISO-8601 timestamp when the session was created.")
+    warnings: list[str] = Field(
+        default_factory=list,
+        description="Non-fatal upload warnings (such as renamed headers or multiple Excel sheets).",
+    )
+    sheet_names: list[str] = Field(
+        default_factory=list,
+        description="Sheet names found in an Excel workbook (empty for CSV files).",
+    )
+    encoding: str | None = Field(
+        default=None,
+        description="Detected text encoding for CSV files (e.g. 'utf-8', 'utf-8-sig', 'latin-1').",
+    )
+    delimiter: str | None = Field(
+        default=None,
+        description="Detected field delimiter for CSV files (e.g. ',', ';', '\\t', '|').",
+    )
+    file_size_bytes: int | None = Field(
+        default=None,
+        ge=0,
+        description="Size of the uploaded original file in bytes.",
+    )
 
 
 class ColumnProfile(BaseModel):

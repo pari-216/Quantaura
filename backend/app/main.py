@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.db import init_db
-from app.routers import health, mock_contract
+from app.routers import health, mock_contract, sessions, workflows
 
 
 @asynccontextmanager
@@ -38,6 +38,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Register routers under /api (for example, /health becomes /api/health).
+# Register routers under /api (real routes first, followed by Phase 2 mocks).
 app.include_router(health.router, prefix="/api")
+app.include_router(sessions.router, prefix="/api")
+app.include_router(workflows.router, prefix="/api")
 app.include_router(mock_contract.router, prefix="/api")

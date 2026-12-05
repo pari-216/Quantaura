@@ -32,7 +32,7 @@ upload -> profile -> issues -> operations -> approve -> apply -> validate -> sav
 | --- | --- | --- |
 | `SessionStatus`, `Severity`, `IssueType`, `OperationType`, `OperationStatus`, `DriftType` | `common.py` | Fixed string enums shared across the API so every module uses the exact same status and category names. |
 | `ErrorResponse` | `common.py` | Standard error JSON (`code`, `message`, optional `details`) returned for 404s and other errors. |
-| `SessionInfo` | `dataset.py` | Metadata card for one uploaded file (ID, filename, status, row/column counts, timestamp). |
+| `SessionInfo` | `dataset.py` | Metadata card for one uploaded file (ID, filename, status, row/column counts, timestamp, plus optional upload warnings, `sheet_names`, `encoding`, `delimiter`, and `file_size_bytes`). |
 | `ColumnProfile` | `dataset.py` | Summary of one column: inferred type, missing count/%, unique count, up to 5 samples, and optional numeric stats (`min`, `max`, `mean`, `median`). |
 | `DatasetProfile` | `dataset.py` | Full dataset profile: row/column counts, duplicate row count, and the list of `ColumnProfile` objects. |
 | `DataPreview` | `dataset.py` | Columns plus a small slice of rows for rendering a preview table in the UI. |
@@ -65,26 +65,29 @@ In Phase 2, all routes below are served by `backend/app/routers/mock_contract.py
 
 | Method & Path | Response Model | Owner | Notes |
 | --- | --- | --- | --- |
-| `GET /api/health` | `dict` | Backend Lead | Real SQLite health check (`SELECT 1`). |
-| `POST /api/sessions` | `SessionInfo` | Member 1 | Upload CSV/Excel file and create session. |
-| `GET /api/sessions/{id}` | `SessionInfo` | Member 1 | Fetch session metadata (`404 ErrorResponse` if missing). |
-| `GET /api/sessions/{id}/preview?limit=` | `DataPreview` | Member 1 | Paginated/limited table preview rows. |
-| `GET /api/sessions/{id}/profile` | `DatasetProfile` | Member 2 | Column types, missing counts, numeric stats, duplicates. |
-| `GET /api/sessions/{id}/quality` | `QualityScore` | Member 2 | 4-dimension quality score + composite. |
-| `GET /api/sessions/{id}/issues` | `list[Issue]` | Member 2 | Detected data quality issues with up to 5 examples each. |
-| `GET /api/sessions/{id}/issues/{issue_id}/explanation` | `AIExplanation` | Member 4 | Grounded issue explanation (or deterministic fallback). |
-| `GET /api/sessions/{id}/operations` | `list[Operation]` | Member 3 | Proposed, approved, rejected, or applied operations. |
-| `POST /api/sessions/{id}/operations/{op_id}/preview` | `OperationPreview` | Member 3 | Up to 20 before/after sample rows for one operation. |
-| `POST /api/sessions/{id}/operations/{op_id}/approve` | `Operation` | Member 3 | Approve a proposed operation. |
-| `POST /api/sessions/{id}/operations/{op_id}/reject` | `Operation` | Member 3 | Reject a proposed operation. |
-| `POST /api/sessions/{id}/apply` | `ApplyResult` | Member 3 | Apply all approved operations and return score delta. |
-| `POST /api/sessions/{id}/validate` | `QualityScore` | Member 3 | Re-score dataset after cleaning. |
-| `GET /api/sessions/{id}/audit` | `AuditLog` | Member 4 | Hash-chained audit log verified with `audit_hash.py`. |
-| `GET /api/sessions/{id}/export?kind=cleaned\|report\|audit` | `dict` | Member 1 | Export cleaned dataset, quality report, or audit log. |
-| `GET /api/ai/context/{session_id}` | `AIContext` | Member 4 | Shows exact metadata sent to AI (`contains_raw_rows=false`). |
-| `POST /api/recipes` | `Recipe` | Member 3 | Save approved operations as a reusable recipe. |
-| `GET /api/recipes` | `list[Recipe]` | Member 3 | List saved recipes. |
-| `POST /api/recipes/{id}/run` | `RecipeRunResult` | Member 3 + Member 2 | Upload new file against recipe; Member 2 supplies `DriftReport`. |
+| `GET /api/health` | `dict` | Backend Lead | **Real:** SQLite health check (`SELECT 1`). |
+| `GET /api/engine-status` | `dict[str, str]` | Backend Lead | **Real:** Reports `"real"` or `"placeholder"` for profiling, cleaning, and AI engines. |
+| `POST /api/sessions` | `SessionInfo` | Member 1 | **Real:** Upload `.csv`/`.xlsx` file, save read-only original snapshot, and create session. |
+| `GET /api/sessions` | `list[SessionInfo]` | Member 1 | **Real:** List all uploaded sessions, newest first. |
+| `GET /api/sessions/{id}` | `SessionInfo` | Member 1 | **Real:** Fetch session metadata (`404 ErrorResponse` if missing). |
+| `DELETE /api/sessions/{id}` | `dict` | Member 1 | **Real:** Delete a session and its stored files on disk. |
+| `GET /api/sessions/{id}/preview?limit=&sheet=` | `DataPreview` | Member 1 | **Real:** Up to `limit` (default 50, max 500) original rows (`null` for missing cells). |
+| `GET /api/sessions/{id}/profile` | `DatasetProfile` | Member 2 | **Workflow (pluggable):** Runs `ProfilingEngine`, caches result, sets status `profiled`. |
+| `GET /api/sessions/{id}/quality` | `QualityScore` | Member 2 | **Workflow (pluggable):** Runs `ProfilingEngine`, saves initial `'before'` snapshot. |
+| `GET /api/sessions/{id}/issues` | `list[Issue]` | Member 2 | **Workflow (pluggable):** Runs `ProfilingEngine` + `CleaningEngine.propose_operations`. |
+| `GET /api/sessions/{id}/issues/{issue_id}/explanation` | `AIExplanation` | Member 4 | **Mock:** Grounded issue explanation (or deterministic fallback). |
+| `GET /api/sessions/{id}/operations` | `list[Operation]` | Member 3 | **Workflow:** Lists stored operations in position order. |
+| `POST /api/sessions/{id}/operations/{op_id}/preview` | `OperationPreview` | Member 3 | **Workflow (pluggable):** Up to 20 before/after sample rows for one operation. |
+| `POST /api/sessions/{id}/operations/{op_id}/approve` | `Operation` | Member 3 | **Workflow:** Marks a proposed operation `approved`. |
+| `POST /api/sessions/{id}/operations/{op_id}/reject` | `Operation` | Member 3 | **Workflow:** Marks a proposed operation `rejected`. |
+| `POST /api/sessions/{id}/apply` | `ApplyResult` | Member 3 | **Workflow (pluggable):** Applies only approved operations to a copy and saves `cleaned.csv`. |
+| `POST /api/sessions/{id}/validate` | `QualityScore` | Member 3 | **Workflow (pluggable):** Re-runs detection & quality on `cleaned.csv`, saves `'after'` snapshot. |
+| `GET /api/sessions/{id}/audit` | `AuditLog` | Member 4 | **Real:** Hash-chained audit log loaded from SQLite and verified by `verify_chain`. |
+| `GET /api/sessions/{id}/export?kind=cleaned\|report\|audit` | `dict` | Member 1 | **Mock:** Export cleaned dataset, quality report, or audit log. |
+| `GET /api/ai/context/{session_id}` | `AIContext` | Member 4 | **Mock:** Shows exact metadata sent to AI (`contains_raw_rows=false`). |
+| `POST /api/recipes` | `Recipe` | Member 3 | **Mock:** Save approved operations as a reusable recipe. |
+| `GET /api/recipes` | `list[Recipe]` | Member 3 | **Mock:** List saved recipes. |
+| `POST /api/recipes/{id}/run` | `RecipeRunResult` | Member 3 + Member 2 | **Mock:** Upload new file against recipe; Member 2 supplies `DriftReport`. |
 
 ---
 
@@ -98,3 +101,47 @@ When testing the Phase 2 mock endpoints in `/docs` or automated tests, use the I
 - Recipe ID: `rec_monthly_bank_v1`
 
 Any unknown ID returns HTTP `404` with an `ErrorResponse` body.
+
+---
+
+## 5. How to Plug In Your Engine
+
+The workflow router (`backend/app/routers/workflows.py`) discovers each team member's engine automatically through `backend/app/services/engine_registry.py`. Until your file exists, the backend runs a clearly labeled placeholder and sets `X-Quantaura-Placeholder: true` on engine responses.
+
+### Where to Put Your Code & Required Methods
+
+| Owner | File to Create | Class Name | Exact Methods (`backend/app/services/interfaces.py`) |
+| --- | --- | --- | --- |
+| **Member 2** | `backend/app/services/profiling.py` | `RealProfilingEngine` | `profile_dataset(df, session_id) -> DatasetProfile`<br>`detect_issues(df, session_id) -> list[Issue]`<br>`compute_quality(df, issues, session_id) -> QualityScore`<br>`detect_drift(df, recipe) -> DriftReport` |
+| **Member 3** | `backend/app/services/cleaning.py` | `RealCleaningEngine` | `propose_operations(df, issues) -> list[Operation]`<br>`preview_operation(df, operation) -> OperationPreview`<br>`apply_operations(df, operations) -> pandas.DataFrame` |
+| **Member 4** | `backend/app/services/ai_engine.py` | `RealAIEngine` | `explain_issue(issue, facts) -> AIExplanation`<br>`build_context(session_id, issue) -> AIContext` |
+
+### Rules Every Engine Must Follow
+
+1. **Original DataFrame is always all-text:** The `df` passed to your engine comes from `load_original_dataframe`, where every non-empty cell is a Python `str` and only empty cells are missing (`NaN`/`None`). Convert strings to numbers or dates **inside your own functions** on temporary Series/copies — never assume `df` already has numeric or datetime dtypes.
+2. **Never mutate `df` in place:** `ProfilingEngine` is strictly read-only. `CleaningEngine` must always work on `df.copy(deep=True)` and return a new DataFrame.
+3. **Deterministic cleaning only:** `CleaningEngine` must apply `operations` in the exact order given, with no AI code execution.
+4. **No raw rows to AI:** `AIEngine` must never receive raw rows (`contains_raw_rows=False`), must cite only numbers supplied in `facts`, and must fall back to deterministic template text (`ai_generated=False`) when AI is disabled.
+
+### How to Test Locally & Confirm Connection
+
+1. Test your class directly in Python using `tiny_transactions.csv`:
+   ```python
+   import pandas as pd
+   from app.services.profiling import RealProfilingEngine
+
+   df = pd.read_csv("../data/samples/tiny_transactions.csv", dtype=str, keep_default_na=False, na_values=[""])
+   engine = RealProfilingEngine()
+   print(engine.profile_dataset(df, "sess_local_test"))
+   ```
+2. Start the server (`uvicorn app.main:app --reload --port 8000` from `backend/`) and call **`GET /api/engine-status`**:
+   - `"placeholder"` means your file/class is not created yet.
+   - `"real"` means `engine_registry.py` imported your class and verified every required method.
+   - If a required method is missing, the registry raises a clear error naming the missing method.
+
+---
+
+## 6. Changelog
+
+- **2026-12-05 (Phase 4A):** Added engine `Protocol` contracts (`services/interfaces.py`), labeled placeholder engines (`services/placeholders.py`), automatic registry + `GET /api/engine-status` (`services/engine_registry.py`), SQLite workflow tables + migrations (`db.py`, `services/store.py`), transaction-safe SHA-256 audit store (`services/audit_store.py`), and real workflow endpoints (`routers/workflows.py`). Replaced the 10 corresponding workflow mocks in `mock_contract.py` (leaving export, recipes, AI context, and AI explanation as mocks).
+- **2026-12-05 (Phase 3):** Added optional fields to `SessionInfo` (`warnings`, `sheet_names`, `encoding`, `delimiter`, `file_size_bytes`) — additive only, all existing fields unchanged. Replaced the mock versions of `POST /api/sessions`, `GET /api/sessions/{id}`, and `GET /api/sessions/{id}/preview` with real implementations in `backend/app/routers/sessions.py`, and added `GET /api/sessions` and `DELETE /api/sessions/{id}`.
