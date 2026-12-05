@@ -39,6 +39,11 @@ class Settings:
             "http://localhost:5173,http://localhost:3000",
         )
 
+        # File upload and parsing safety limits (overridable via environment variables).
+        self.MAX_UPLOAD_MB: int = int(os.getenv("MAX_UPLOAD_MB", "25"))
+        self.MAX_ROWS: int = int(os.getenv("MAX_ROWS", "200000"))
+        self.MAX_COLUMNS: int = int(os.getenv("MAX_COLUMNS", "200"))
+
     @property
     def allowed_origins_list(self) -> list[str]:
         """Split the comma-separated ALLOWED_ORIGINS string into a list for FastAPI CORS."""

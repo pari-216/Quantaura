@@ -4,5 +4,10 @@
   "status": "issues_detected",
   "row_count": 120,
   "column_count": 6,
-  "created_at": "2026-01-15T10:30:00+00:00"
+  "created_at": "2026-01-15T10:30:00+00:00",
+  "warnings": [],
+  "sheet_names": [],
+  "encoding": "utf-8",
+  "delimiter": ",",
+  "file_size_bytes": 5420
 }

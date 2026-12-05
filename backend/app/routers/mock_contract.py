@@ -11,11 +11,7 @@ from fastapi.routing import APIRoute
 from app.config import PROJECT_ROOT
 from app.models.ai import AIContext, AIExplanation
 from app.models.audit import AuditEntry, AuditLog
-from app.models.common import ErrorResponse, OperationStatus
-from app.models.dataset import DataPreview, DatasetProfile, SessionInfo
-from app.models.issue import Issue
-from app.models.operation import ApplyResult, Operation, OperationPreview
-from app.models.quality import QualityScore
+from app.models.common import ErrorResponse
 from app.models.recipe import Recipe, RecipeRunResult
 from app.services.audit_hash import GENESIS_HASH, compute_entry_hash, verify_chain
 
@@ -61,204 +57,8 @@ def _mock_issue_id() -> str:
     return str(_load_example("issue.json")["id"])
 
 
-def _mock_operation_id() -> str:
-    return str(_load_example("operation.json")["id"])
-
-
 def _mock_recipe_id() -> str:
     return str(_load_example("recipe.json")["id"])
-
-
-@router.post(
-    "/sessions",
-    response_model=SessionInfo,
-    description="MOCK: Upload a CSV/Excel dataset and create a new session.",
-)
-async def mock_upload_session(
-    file: UploadFile | None = File(
-        default=None,
-        description="Optional CSV or Excel file (ignored in Phase 2 mock).",
-    ),
-) -> SessionInfo:
-    return SessionInfo.model_validate(_load_example("session_info.json"))
-
-
-@router.get(
-    "/sessions/{id}",
-    response_model=SessionInfo,
-    responses=_NOT_FOUND_RESPONSE,
-    description="MOCK: Fetch metadata for a single dataset session by ID.",
-)
-def mock_get_session(id: str) -> SessionInfo | JSONResponse:
-    if id != _mock_session_id():
-        return _not_found("SESSION_NOT_FOUND", f"No session found with ID '{id}'.", {"session_id": id})
-    return SessionInfo.model_validate(_load_example("session_info.json"))
-
-
-@router.get(
-    "/sessions/{id}/preview",
-    response_model=DataPreview,
-    responses=_NOT_FOUND_RESPONSE,
-    description="MOCK: Return a tabular slice of rows for the dataset preview table.",
-)
-def mock_get_preview(
-    id: str,
-    limit: int = Query(default=20, ge=1, le=100, description="Maximum number of preview rows to return."),
-) -> DataPreview | JSONResponse:
-    if id != _mock_session_id():
-        return _not_found("SESSION_NOT_FOUND", f"No session found with ID '{id}'.", {"session_id": id})
-    preview = DataPreview.model_validate(_load_example("data_preview.json"))
-    preview.rows = preview.rows[:limit]
-    return preview
-
-
-@router.get(
-    "/sessions/{id}/profile",
-    response_model=DatasetProfile,
-    responses=_NOT_FOUND_RESPONSE,
-    description="MOCK: Return column types, missing counts, unique counts, and numeric stats.",
-)
-def mock_get_profile(id: str) -> DatasetProfile | JSONResponse:
-    if id != _mock_session_id():
-        return _not_found("SESSION_NOT_FOUND", f"No session found with ID '{id}'.", {"session_id": id})
-    return DatasetProfile.model_validate(_load_example("dataset_profile.json"))
-
-
-@router.get(
-    "/sessions/{id}/quality",
-    response_model=QualityScore,
-    responses=_NOT_FOUND_RESPONSE,
-    description="MOCK: Return the quality score breakdown across all four quality dimensions.",
-)
-def mock_get_quality(id: str) -> QualityScore | JSONResponse:
-    if id != _mock_session_id():
-        return _not_found("SESSION_NOT_FOUND", f"No session found with ID '{id}'.", {"session_id": id})
-    return QualityScore.model_validate(_load_example("quality_score.json"))
-
-
-@router.get(
-    "/sessions/{id}/issues",
-    response_model=list[Issue],
-    responses=_NOT_FOUND_RESPONSE,
-    description="MOCK: List detected data quality issues for a session.",
-)
-def mock_list_issues(id: str) -> list[Issue] | JSONResponse:
-    if id != _mock_session_id():
-        return _not_found("SESSION_NOT_FOUND", f"No session found with ID '{id}'.", {"session_id": id})
-    return [Issue.model_validate(_load_example("issue.json"))]
-
-
-@router.get(
-    "/sessions/{id}/issues/{issue_id}/explanation",
-    response_model=AIExplanation,
-    responses=_NOT_FOUND_RESPONSE,
-    description="MOCK: Return a grounded plain-English explanation for a specific issue.",
-)
-def mock_get_issue_explanation(id: str, issue_id: str) -> AIExplanation | JSONResponse:
-    if id != _mock_session_id():
-        return _not_found("SESSION_NOT_FOUND", f"No session found with ID '{id}'.", {"session_id": id})
-    if issue_id != _mock_issue_id():
-        return _not_found(
-            "ISSUE_NOT_FOUND",
-            f"No issue found with ID '{issue_id}' in session '{id}'.",
-            {"session_id": id, "issue_id": issue_id},
-        )
-    return AIExplanation.model_validate(_load_example("ai_explanation.json"))
-
-
-@router.get(
-    "/sessions/{id}/operations",
-    response_model=list[Operation],
-    responses=_NOT_FOUND_RESPONSE,
-    description="MOCK: List proposed, approved, rejected, or applied cleaning operations.",
-)
-def mock_list_operations(id: str) -> list[Operation] | JSONResponse:
-    if id != _mock_session_id():
-        return _not_found("SESSION_NOT_FOUND", f"No session found with ID '{id}'.", {"session_id": id})
-    return [Operation.model_validate(_load_example("operation.json"))]
-
-
-@router.post(
-    "/sessions/{id}/operations/{op_id}/preview",
-    response_model=OperationPreview,
-    responses=_NOT_FOUND_RESPONSE,
-    description="MOCK: Preview before/after sample rows for a single cleaning operation.",
-)
-def mock_preview_operation(id: str, op_id: str) -> OperationPreview | JSONResponse:
-    if id != _mock_session_id():
-        return _not_found("SESSION_NOT_FOUND", f"No session found with ID '{id}'.", {"session_id": id})
-    if op_id != _mock_operation_id():
-        return _not_found(
-            "OPERATION_NOT_FOUND",
-            f"No operation found with ID '{op_id}' in session '{id}'.",
-            {"session_id": id, "operation_id": op_id},
-        )
-    return OperationPreview.model_validate(_load_example("operation_preview.json"))
-
-
-@router.post(
-    "/sessions/{id}/operations/{op_id}/approve",
-    response_model=Operation,
-    responses=_NOT_FOUND_RESPONSE,
-    description="MOCK: Mark a proposed cleaning operation as approved.",
-)
-def mock_approve_operation(id: str, op_id: str) -> Operation | JSONResponse:
-    if id != _mock_session_id():
-        return _not_found("SESSION_NOT_FOUND", f"No session found with ID '{id}'.", {"session_id": id})
-    if op_id != _mock_operation_id():
-        return _not_found(
-            "OPERATION_NOT_FOUND",
-            f"No operation found with ID '{op_id}' in session '{id}'.",
-            {"session_id": id, "operation_id": op_id},
-        )
-    op = Operation.model_validate(_load_example("operation.json"))
-    op.status = OperationStatus.approved
-    return op
-
-
-@router.post(
-    "/sessions/{id}/operations/{op_id}/reject",
-    response_model=Operation,
-    responses=_NOT_FOUND_RESPONSE,
-    description="MOCK: Mark a proposed cleaning operation as rejected.",
-)
-def mock_reject_operation(id: str, op_id: str) -> Operation | JSONResponse:
-    if id != _mock_session_id():
-        return _not_found("SESSION_NOT_FOUND", f"No session found with ID '{id}'.", {"session_id": id})
-    if op_id != _mock_operation_id():
-        return _not_found(
-            "OPERATION_NOT_FOUND",
-            f"No operation found with ID '{op_id}' in session '{id}'.",
-            {"session_id": id, "operation_id": op_id},
-        )
-    op = Operation.model_validate(_load_example("operation.json"))
-    op.status = OperationStatus.rejected
-    return op
-
-
-@router.post(
-    "/sessions/{id}/apply",
-    response_model=ApplyResult,
-    responses=_NOT_FOUND_RESPONSE,
-    description="MOCK: Apply all approved operations and return before/after quality scores.",
-)
-def mock_apply_operations(id: str) -> ApplyResult | JSONResponse:
-    if id != _mock_session_id():
-        return _not_found("SESSION_NOT_FOUND", f"No session found with ID '{id}'.", {"session_id": id})
-    return ApplyResult.model_validate(_load_example("apply_result.json"))
-
-
-@router.post(
-    "/sessions/{id}/validate",
-    response_model=QualityScore,
-    responses=_NOT_FOUND_RESPONSE,
-    description="MOCK: Re-run quality checks after cleaning and return the updated QualityScore.",
-)
-def mock_validate_session(id: str) -> QualityScore | JSONResponse:
-    if id != _mock_session_id():
-        return _not_found("SESSION_NOT_FOUND", f"No session found with ID '{id}'.", {"session_id": id})
-    apply_result = ApplyResult.model_validate(_load_example("apply_result.json"))
-    return apply_result.quality_after
 
 
 def _build_verified_audit_log(session_id: str) -> AuditLog:
@@ -281,15 +81,21 @@ def _build_verified_audit_log(session_id: str) -> AuditLog:
 
 
 @router.get(
-    "/sessions/{id}/audit",
-    response_model=AuditLog,
+    "/sessions/{id}/issues/{issue_id}/explanation",
+    response_model=AIExplanation,
     responses=_NOT_FOUND_RESPONSE,
-    description="MOCK: Return the hash-chained audit trail built with the real audit_hash helper.",
+    description="MOCK: Return a grounded plain-English explanation for a specific issue.",
 )
-def mock_get_audit(id: str) -> AuditLog | JSONResponse:
+def mock_get_issue_explanation(id: str, issue_id: str) -> AIExplanation | JSONResponse:
     if id != _mock_session_id():
         return _not_found("SESSION_NOT_FOUND", f"No session found with ID '{id}'.", {"session_id": id})
-    return _build_verified_audit_log(id)
+    if issue_id != _mock_issue_id():
+        return _not_found(
+            "ISSUE_NOT_FOUND",
+            f"No issue found with ID '{issue_id}' in session '{id}'.",
+            {"session_id": id, "issue_id": issue_id},
+        )
+    return AIExplanation.model_validate(_load_example("ai_explanation.json"))
 
 
 @router.get(
